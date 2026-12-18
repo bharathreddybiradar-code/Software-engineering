@@ -1,3 +1,4 @@
+import OnboardingTour from "./components/OnboardingTour";
 import NotificationBell from "./components/NotificationBell";
 import { useState } from "react";
 import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
@@ -20,6 +21,8 @@ export default function App() {
     const saved = localStorage.getItem("user");
     return saved ? JSON.parse(saved) : null;
   });
+  const [replayTour, setReplayTour] = useState(false);
+
 
   const logout = () => {
     localStorage.clear();
@@ -44,7 +47,7 @@ export default function App() {
             <Link to="/analytics">Analytics</Link>
             <Link to="/ai">AI Tutor</Link>
             <Link to="/profile">Profile</Link>
-            <NotificationBell />
+            <NotificationBell /> <button type="button" onClick={() => setReplayTour(true)}>Tour</button>
           </div>
         ) : (
           <div className="nav-links">
@@ -75,6 +78,11 @@ export default function App() {
           <Route path="*" element={<Navigate to={user ? "/dashboard" : "/"} />} />
         </Routes>
       </main>
+      <OnboardingTour
+        user={user}
+        forceOpen={replayTour}
+        onClose={() => setReplayTour(false)}
+      />
     </BrowserRouter>
   );
 }
