@@ -26,11 +26,10 @@ app.use("/api", require("./routes/analytics"));
 app.use("/api/ai", require("./routes/ai"));
 
 // Test route
+// Health check route (for Render & cron-job.org)
 app.get("/", (req, res) => {
-  res.json({ message: "Learning Gap & Study Planner API is running" });
+  res.status(200).json({ status: "ok", message: "Gap2Grow API is running" });
 });
-
-// Connect to MongoDB and start server
 
 // Connect to MongoDB
 mongoose
@@ -38,8 +37,14 @@ mongoose
   .then(() => console.log("MongoDB connected successfully"))
   .catch((err) => console.error("MongoDB connection error:", err.message));
 
-// Bind immediately on 0.0.0.0 so Render never returns 502 on cold start
+// Bind on 0.0.0.0 with Render's recommended 120s timeouts
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, "0.0.0.0", () => {
+const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
+});
+server.keepAliveTimeout = 120000;
+server.headersTimeout = 120000;
+
+process.on("unhandledRejection", (err) => {
+  console.error("Unhandled Rejection:", err.message);
 });
